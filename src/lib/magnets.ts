@@ -15,6 +15,7 @@ export type GameState = {
   votes: Record<string, string>; // voter -> whose answer
   order: string[]; // reveal order (shuffled, so answers are anonymous)
   keepScore: boolean;
+  family?: boolean; // Family mode: skip the cheekier words and prompts
   voting: boolean; // off = just read the answers and react, no winner
   reactions: Record<string, string[]>; // answer owner -> ["reactorId:emoji", ...]
   timerSec: number; // 0 = no timer
@@ -54,17 +55,24 @@ export function makeCode() {
 
 export const makeId = () => Math.random().toString(36).slice(2, 10);
 
+const FAMILY_SKIP_WORDS = new Set(data.family.skipWords);
+const FAMILY_SKIP_PROMPTS = new Set(data.family.skipPrompts);
+
+/** The non-filler words players can get (minus the cheeky ones in Family mode). */
+const wordPool = (family = false) =>
+  data.words.filter((w) => !data.functionWords.includes(w) && !(family && FAMILY_SKIP_WORDS.has(w)));
+
 /** A few extra tiles when the pile isn't cutting it. */
-export function moreTiles(count = 10): string[] {
+export function moreTiles(count = 10, family = false): string[] {
   const fn = shuffle(data.functionWords).slice(0, 3);
-  const rest = shuffle(data.words.filter((w) => !data.functionWords.includes(w))).slice(0, count - 4);
+  const rest = shuffle(wordPool(family)).slice(0, count - 4);
   return shuffle([...fn, ...rest, pick(data.suffixes)]);
 }
 
 /** A fresh pile of word tiles for one player. */
-export function dealTiles(): string[] {
+export function dealTiles(family = false): string[] {
   const fn = shuffle(data.functionWords).slice(0, 14);
-  const rest = shuffle(data.words.filter((w) => !data.functionWords.includes(w))).slice(0, 30);
+  const rest = shuffle(wordPool(family)).slice(0, 30);
   const suffixes = shuffle(data.suffixes).slice(0, 4);
   const punct = shuffle(data.punctuation).slice(0, 3);
   return shuffle([...fn, ...rest, ...suffixes, ...punct]);
@@ -94,7 +102,7 @@ export function newGame(hostId: string, hostName: string, keepScore: boolean): G
 }
 
 function nextPrompt(s: GameState) {
-  const all = data.prompts.map((_, i) => i);
+  const all = data.prompts.map((_, i) => i).filter((i) => !(s.family && FAMILY_SKIP_PROMPTS.has(data.prompts[i])));
   let left = all.filter((i) => !s.usedPrompts.includes(i));
   if (!left.length) left = all;
   const i = pick(left);
@@ -138,6 +146,9 @@ export const host = {
   },
   toggleScore(s: GameState): GameState {
     return { ...s, v: s.v + 1, keepScore: !s.keepScore };
+  },
+  toggleFamily(s: GameState): GameState {
+    return { ...s, v: s.v + 1, family: !s.family };
   },
   toggleVoting(s: GameState): GameState {
     return { ...s, v: s.v + 1, voting: !s.voting };

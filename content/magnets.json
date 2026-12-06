@@ -704,5 +704,50 @@
   "Write a dating profile for your vacuum cleaner.",
   "Complain about your shoes to the shoes.",
   "Write the speech you'd give if you won an award for napping."
- ]
+ ],
+ "family": {
+  "note": "Skipped when the host turns on Family mode.",
+  "skipWords": [
+   "poop",
+   "toot",
+   "burp",
+   "armpit",
+   "stinky",
+   "smelly",
+   "sweaty",
+   "moist",
+   "gross",
+   "queasy",
+   "lick",
+   "rump",
+   "devil",
+   "sin",
+   "die",
+   "stab",
+   "weapon",
+   "attack",
+   "plague",
+   "jerk",
+   "swear",
+   "whip",
+   "toxic",
+   "torment",
+   "betrayal",
+   "arrest",
+   "hurt",
+   "hate",
+   "crush",
+   "goddess",
+   "cursed",
+   "feral",
+   "unhinged"
+  ],
+  "skipPrompts": [
+   "What's the number one cause of death?",
+   "What is your favorite crime?",
+   "Explain to the police why you were in the bushes.",
+   "Explain your browser history.",
+   "Write a dating profile for your vacuum cleaner."
+  ]
+ }
 }

@@ -178,15 +178,17 @@ export default function MagnetsGame() {
   const [lines, setLines] = useState<number[][]>(emptyLines);
   const [activeLine, setActiveLine] = useState(0);
   const round = state?.round ?? 0;
+  const family = !!state?.family;
   const resetAnswer = () => {
     setLines(emptyLines());
     setActiveLine(0);
   };
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- new tiles each round
-    setTiles(dealTiles());
+    setTiles(dealTiles(family));
     setLines(emptyLines());
     setActiveLine(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deal once per round, using that round's setting
   }, [round]);
   const used = useMemo(() => new Set(lines.flat()), [lines]);
   // The answer as words, with a line-break tile between lines.
@@ -306,6 +308,7 @@ export default function MagnetsGame() {
 
   const settings = isHost && (
     <div className="flex flex-col gap-2">
+      <Toggle checked={!!state.family} onChange={() => hostDo(host.toggleFamily)} label="Family mode (extra clean)" />
       <Toggle checked={state.voting} onChange={() => hostDo(host.toggleVoting)} label="Vote for a winner each round" />
       {state.voting && <Toggle checked={state.keepScore} onChange={() => hostDo(host.toggleScore)} label="Keep score" />}
       <TimerPicker value={state.timerSec ?? 0} onChange={(sec) => hostDo((s) => host.setTimer(s, sec))} />
@@ -384,11 +387,11 @@ export default function MagnetsGame() {
                 <button type="button" onClick={resetAnswer} className="flex-1 rounded-full border border-line bg-white px-3 py-2.5 text-sm">
                   Clear
                 </button>
-                <button type="button" onClick={() => { setTiles(dealTiles()); resetAnswer(); }}
+                <button type="button" onClick={() => { setTiles(dealTiles(family)); resetAnswer(); }}
                   className="flex-1 rounded-full border border-line bg-white px-3 py-2.5 text-sm">
                   New tiles
                 </button>
-                <button type="button" onClick={() => setTiles((t) => [...t, ...moreTiles(10)])}
+                <button type="button" onClick={() => setTiles((t) => [...t, ...moreTiles(10, family)])}
                   className="flex-1 rounded-full border border-line bg-white px-3 py-2.5 text-sm">
                   +10 tiles
                 </button>
